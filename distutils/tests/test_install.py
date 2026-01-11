@@ -72,6 +72,31 @@ class TestInstall(
         check_path(cmd.install_scripts, os.path.join(destination, "bin"))
         check_path(cmd.install_data, destination)
 
+    def test_windows_uses_custom_prefix_scheme(self, monkeypatch):
+        example_test_path = '{base}/example_test_path'
+        monkeypatch.setitem(
+            INSTALL_SCHEMES,
+            'nt_custom',
+            dict(INSTALL_SCHEMES['nt'], scripts=example_test_path),
+        )
+        preferred_schemes = {'prefix': 'nt_custom'}
+        monkeypatch.setattr(
+            install_module.sysconfig,
+            'get_preferred_scheme',
+            preferred_schemes.__getitem__,
+        )
+
+        cmd = install(Distribution())
+        cmd.select_scheme('nt')
+
+        assert cmd.install_scripts == example_test_path
+
+    def test_windows_venv_installation_scheme(self, monkeypatch):
+        if 'venv' not in install_module.sysconfig.get_scheme_names():
+            pytest.skip('The sysconfig venv scheme was added in Python 3.11')
+        monkeypatch.setattr(sys, 'base_prefix', sys.prefix + '-a-different-base')
+        assert install_module._resolve_scheme('nt') == 'venv'
+
     def test_user_site(self, monkeypatch):
         # test install with --user
         # preparing the environment for the test
