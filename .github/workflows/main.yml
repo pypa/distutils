@@ -126,6 +126,7 @@ jobs:
       - uses: msys2/setup-msys2@v2
         with:
           msystem: ${{matrix.sys}}
+          suppress-deprecation-warnings: msystem-mingw32
           update: true
           install: |
             mingw-w64-${{matrix.env}}-toolchain
