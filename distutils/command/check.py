@@ -108,6 +108,8 @@ class check(Command):
     def check_restructuredtext(self):
         """Checks if the long string fields are reST-compliant."""
         data = self.distribution.get_long_description()
+        if data is None:
+            return
         for warning in self._check_rst_data(data):
             line = warning[-1].get('line')
             if line is None:
