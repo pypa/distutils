@@ -380,6 +380,25 @@ class TestUnixCCompiler:
         monkeypatch.chdir(tmp_path)
         self.cc.has_function('abort')
 
+    def test_find_library_file_library_path(self, monkeypatch):
+        compiler = unix.Compiler()
+        compiler._library_root = lambda dir: dir
+        monkeypatch.setattr(os.path, 'exists', lambda d: 'existing' in d)
+        monkeypatch.setenv(
+            'LIBRARY_PATH', os.pathsep.join(['', '/env/missing', '/env/existing'])
+        )
+
+        libname = 'libabc.dylib' if sys.platform != 'cygwin' else 'cygabc.dll'
+        assert (
+            compiler.find_library_file(['/foo/missing'], 'abc').replace('\\', '/')
+            == f'/env/existing/{libname}'
+        )
+        # Explicit directories take precedence over LIBRARY_PATH.
+        assert (
+            compiler.find_library_file(['/foo/existing'], 'abc').replace('\\', '/')
+            == f'/foo/existing/{libname}'
+        )
+
     def test_find_library_file(self, monkeypatch):
         compiler = unix.Compiler()
         compiler._library_root = lambda dir: dir
