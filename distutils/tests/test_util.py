@@ -41,6 +41,52 @@ def environment(monkeypatch):
 
 
 @pytest.mark.usefixtures('save_env')
+class TestSubstVars:
+    def test_local_precedence(self, monkeypatch):
+        monkeypatch.setenv('DISTUTILS_SUBST_TEST', 'environment')
+        assert (
+            util.subst_vars('{DISTUTILS_SUBST_TEST}', {'DISTUTILS_SUBST_TEST': 'local'})
+            == 'local'
+        )
+
+    def test_environment_fallback(self, monkeypatch):
+        monkeypatch.setenv('DISTUTILS_SUBST_TEST', 'environment')
+        assert util.subst_vars('{DISTUTILS_SUBST_TEST}', {}) == 'environment'
+
+    @pytest.mark.parametrize('value', [7, None, pathlib.Path('directory')])
+    def test_local_values_are_coerced(self, value):
+        assert util.subst_vars('{value}', {'value': value}) == str(value)
+
+    def test_unknown_variable(self, monkeypatch):
+        monkeypatch.delenv('DISTUTILS_SUBST_MISSING', raising=False)
+        with pytest.raises(
+            ValueError, match="invalid variable 'DISTUTILS_SUBST_MISSING'"
+        ):
+            util.subst_vars('{DISTUTILS_SUBST_MISSING}', {})
+
+    def test_literal_braces(self):
+        assert (
+            util.subst_vars('{{literal}}/{prefix}', {'prefix': 'directory'})
+            == '{literal}/directory'
+        )
+
+    def test_values_are_not_recursively_expanded(self):
+        prefix = 'sandbox/{literal}/$DISTUTILS_SUBST_MISSING'
+        assert util.subst_vars('{prefix}/lib', {'prefix': prefix}) == prefix + '/lib'
+
+    def test_legacy_substitution_warns(self):
+        with pytest.warns(
+            DeprecationWarning, match='shell/Perl-style substitutions are deprecated'
+        ):
+            result = util.subst_vars('$prefix/lib', {'prefix': 'directory'})
+        assert result == 'directory/lib'
+
+    @pytest.mark.parametrize('value', ['', 'plain/path'])
+    def test_without_variables(self, value):
+        assert util.subst_vars(value, {}) == value
+
+
+@pytest.mark.usefixtures('save_env')
 class TestUtil:
     def test_get_host_platform(self):
         assert get_host_platform() == stdlib_sysconfig.get_platform()
