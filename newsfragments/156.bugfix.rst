@@ -1,0 +1,1 @@
+UnixCCompiler.find_library_file now also searches the directories in the ``LIBRARY_PATH`` environment variable, as the linker does.

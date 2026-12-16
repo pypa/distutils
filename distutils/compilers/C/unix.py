@@ -512,13 +512,20 @@ class Compiler(base.Compiler):
         data to go on: GCC seems to prefer the shared library, so
         assume that *all* Unix C compilers do,
         ignoring even GCC's "-static" option.
+
+        Like the linker, also search the directories in the
+        ``LIBRARY_PATH`` environment variable, after *dirs*.
         """
         lib_names = (
             self.library_filename(lib, lib_type=type)
             for type in ('dylib', 'xcode_stub', 'shared', 'static')
         )
 
-        roots = map(self._library_root, dirs)
+        # shortcut: searched after *dirs* even if *dirs* holds system directories.
+        library_path = filter(
+            None, os.environ.get('LIBRARY_PATH', '').split(os.pathsep)
+        )
+        roots = map(self._library_root, itertools.chain(dirs, library_path))
 
         searched = itertools.starmap(os.path.join, itertools.product(roots, lib_names))
 
