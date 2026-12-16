@@ -170,6 +170,12 @@ class TestCheck(support.TempdirManager):
         cmd = self._run(metadata, cwd=HERE, strict=True, restructuredtext=True)
         assert cmd._warnings == 0
 
+    def test_check_restructuredtext_no_long_description(self):
+        # pypa/setuptools#3356
+        metadata = {'name': 'xxx', 'version': 'xxx'}
+        cmd = self._run(metadata, strict=True, restructuredtext=True)
+        assert cmd._warnings == 0
+
     code_examples: ClassVar = [
         textwrap.dedent(
             f"""
