@@ -66,7 +66,7 @@ class TestDistributionBehavior(support.TempdirManager):
         assert d.get_command_packages() == ["distutils.command"]
 
     def test_command_packages_cmdline(self, clear_argv):
-        from distutils.tests.test_dist import test_dist
+        from distutils.tests.test_dist import test_dist  # noqa: PLW0406
 
         sys.argv.extend([
             "--command-packages",
