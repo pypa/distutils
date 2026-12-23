@@ -1541,17 +1541,6 @@ package.
    information includes the selected compiler, compiler and linker options, and the
    extension used by the linker for shared objects.
 
-This function is even more special-purpose, and should only be used from
-Python's own build procedures.
-
-
-.. function:: set_python_build()
-
-   Inform the :mod:`distutils.sysconfig` module that it is being used as part of
-   the build process for Python.  This changes a lot of relative locations for
-   files, allowing them to be located in the build area rather than in an installed
-   Python.
-
 
 :mod:`distutils.text_file` --- The TextFile class
 =================================================
