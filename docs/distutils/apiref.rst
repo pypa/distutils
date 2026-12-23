@@ -190,8 +190,8 @@ the full reference.
    |                        | filename or pathname, but      |                           |
    |                        | Python dotted name             |                           |
    +------------------------+--------------------------------+---------------------------+
-   | *sources*              | list of source filenames,      | a list of strings         |
-   |                        | relative to the distribution   |                           |
+   | *sources*              | iterable of source filenames,  | an iterable of strings    |
+   |                        | relative to the distribution   | or path-like objects      |
    |                        | root (where the setup script   |                           |
    |                        | lives), in Unix form           |                           |
    |                        | (slash-separated) for          |                           |
