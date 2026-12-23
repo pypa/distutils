@@ -1,0 +1,1 @@
+Removed documentation for the ``set_python_build`` function, which no longer exists. -- by :user:`SaltGardenia`
