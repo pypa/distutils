@@ -1,0 +1,1 @@
+Corrected the documented type of ``Extension.sources``: it accepts any iterable of strings or path-like objects, not only a list of strings. -- by :user:`SaltGardenia`
