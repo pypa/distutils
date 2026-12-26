@@ -1,0 +1,1 @@
+Use ``-b`` for the temporary directory (``--bdist-dir``) in ``bdist_dumb``. The ``-d`` option continues to select the final output directory (``--dist-dir``).

@@ -19,7 +19,7 @@ class bdist_dumb(Command):
     description = "create a \"dumb\" built distribution"
 
     user_options: ClassVar = [
-        ('bdist-dir=', 'd', "temporary directory for creating the distribution"),
+        ('bdist-dir=', 'b', "temporary directory for creating the distribution"),
         (
             'plat-name=',
             'p',
