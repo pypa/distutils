@@ -143,7 +143,7 @@ def _remove_set(ob, attrs):
 def _resolve_scheme(name):
     _os_name, _sep, key = name.partition('_')
     try:
-        resolved = sysconfig.get_preferred_scheme(key)
+        resolved = sysconfig.get_preferred_scheme(key or "prefix")
     except Exception:  # noqa: BLE001 # any failure falls back to the framework scheme
         resolved = fw.scheme(name)
     return resolved
