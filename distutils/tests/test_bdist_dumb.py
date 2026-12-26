@@ -26,6 +26,18 @@ setup(name='foo', version='0.1', py_modules=['foo'],
 class TestBuildDumb(
     support.TempdirManager,
 ):
+    @pytest.mark.parametrize(
+        'build_opt, dist_opt', [('-b', '-d'), ('--bdist-dir', '--dist-dir')]
+    )
+    def test_directory_options(self, build_opt, dist_opt):
+        dist = Distribution()
+        dist.script_args = ['bdist_dumb', build_opt, 'staging', dist_opt, 'output']
+        dist.parse_command_line()
+        cmd = dist.get_command_obj('bdist_dumb')
+
+        assert cmd.bdist_dir == 'staging'
+        assert cmd.dist_dir == 'output'
+
     @pytest.mark.usefixtures('needs_zlib')
     def test_simple_built(self):
         # let's create a simple package
