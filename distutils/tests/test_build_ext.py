@@ -321,6 +321,15 @@ class TestBuildExt(TempdirManager):
         cmd.finalize_options()
         assert cmd.swig_opts == ['1', '2']
 
+    @pytest.mark.skipif('platform.system() != "Windows"')
+    def test_pcbuild_library_dir_in_venv(self, monkeypatch):
+        monkeypatch.setattr(sys, 'exec_prefix', r'C:\venv')
+        monkeypatch.setattr(sys, 'base_exec_prefix', r'C:\cpython')
+        cmd = self.build_ext(Distribution())
+        cmd.plat_name = 'win-amd64'
+        cmd.finalize_options()
+        assert r'C:\cpython\PCbuild\amd64' in cmd.library_dirs
+
     def test_check_extensions_list(self):
         dist = Distribution()
         cmd = self.build_ext(dist)
