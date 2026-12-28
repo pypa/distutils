@@ -253,7 +253,7 @@ class build_ext(Command):
             else:
                 # win-amd64
                 suffix = self.plat_name[4:]
-            new_lib = os.path.join(sys.exec_prefix, 'PCbuild')
+            new_lib = os.path.join(sys.base_exec_prefix, 'PCbuild')
             if suffix:
                 new_lib = os.path.join(new_lib, suffix)
             self.library_dirs.append(new_lib)
