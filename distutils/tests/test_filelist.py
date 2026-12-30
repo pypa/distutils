@@ -131,6 +131,35 @@ class TestFileList:
         file_list.remove_duplicates()
         assert file_list.files == ['a', 'b', 'c', 'g']
 
+    @pytest.mark.parametrize(
+        'files, expected',
+        [
+            ([], []),
+            (['a'], ['a']),
+            (['a', 'b', 'c'], ['a', 'b', 'c']),
+            (['a', 'a', 'a'], ['a']),
+            (['a', 'b', 'b', 'c', 'a'], ['a', 'b', 'c', 'a']),
+        ],
+    )
+    def test_remove_adjacent_duplicates(self, files, expected):
+        file_list = FileList()
+        file_list.files = files
+        file_list.remove_duplicates()
+        assert file_list.files is files
+        assert files == expected
+
+    def test_remove_duplicates_keeps_first(self):
+        class CaseInsensitivePath(str):
+            def __eq__(self, other):
+                return self.casefold() == other.casefold()
+
+        file_list = FileList()
+        first = CaseInsensitivePath('Readme')
+        file_list.extend(['a', 'a', first, CaseInsensitivePath('README')])
+        file_list.remove_duplicates()
+        assert file_list.files == ['a', 'Readme']
+        assert file_list.files[1] is first
+
     def test_translate_pattern(self):
         # not regex
         assert hasattr(translate_pattern('a', anchor=True, is_regex=False), 'search')
