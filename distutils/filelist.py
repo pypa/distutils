@@ -72,10 +72,21 @@ class FileList:
     # Other miscellaneous utility methods
 
     def remove_duplicates(self) -> None:
-        # Assumes list has been sorted!
-        for i in range(len(self.files) - 1, 0, -1):
-            if self.files[i] == self.files[i - 1]:
-                del self.files[i]
+        """Keep the first file in each run of equal names."""
+        files = self.files
+        paths = iter(files)
+        previous = next(paths, None)
+        write = 1
+        for path in paths:
+            duplicate = path == previous
+            previous = path
+            if not duplicate:
+                files[write] = path
+                write += 1
+
+        # Pop from the end to avoid a temporary copy of the deleted slice.
+        for _ in range(write, len(files)):
+            files.pop()
 
     # "File template" methods
 
