@@ -325,10 +325,18 @@ def byte_compile(  # noqa: C901
         log.info("writing byte-compilation script '%s'", script_name)
         script = os.fdopen(script_fd, "w", encoding='utf-8')
 
+        # The temporary script runs outside the source tree. During bootstrap
+        # neither distutils nor its setuptools host may be installed yet.
+        package = pathlib.Path(__file__).parent
+        vendored = package.name == '_distutils'
+        root = package.parent.parent if vendored else package.parent
+        module = 'setuptools._distutils' if vendored else 'distutils'
         with script:
             script.write(
-                """\
-from distutils.util import byte_compile
+                f"""\
+import sys
+sys.path.insert(0, {str(root)!r})
+from {module}.util import byte_compile
 files = [
 """
             )

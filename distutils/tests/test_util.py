@@ -218,6 +218,13 @@ class TestUtil:
 
         assert res == wanted
 
+    def test_indirect_byte_compile(self, tmp_path, monkeypatch):
+        monkeypatch.delenv('PYTHONPATH', raising=False)
+        source = tmp_path / 'example.py'
+        source.write_text('answer = 42')
+        byte_compile([str(source)], optimize=1, direct=False)
+        assert list((tmp_path / '__pycache__').glob('example.*.opt-1.pyc'))
+
     def test_dont_write_bytecode(self):
         # makes sure byte_compile raise a DistutilsError
         # if sys.dont_write_bytecode is True
